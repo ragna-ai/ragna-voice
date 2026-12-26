@@ -239,7 +239,7 @@ pub static ENGLISH: Text = Text {
 
     tab_model: "Model",
     language: "Dictation language",
-    language_description: "Automatic detects the language you speak.",
+    language_description: "Setting your language is recommended. Automatic detects it for you.",
     language_english_only: "The Model in use only transcribes English. Choose a multilingual one under Model.",
     automatic: "Automatic",
     english: "English",
@@ -331,7 +331,7 @@ pub static GERMAN: Text = Text {
 
     tab_model: "Modell",
     language: "Diktiersprache",
-    language_description: "„Automatisch“ erkennt die Sprache von selbst.",
+    language_description: "Am besten stellen Sie Ihre Sprache fest ein. „Automatisch“ erkennt sie von selbst.",
     language_english_only: "Das aktive Modell versteht nur Englisch. Mehrsprachige finden Sie unter „Modell“.",
     automatic: "Automatisch",
     english: "Englisch",
