@@ -242,23 +242,16 @@ fn statement(ui: &mut egui::Ui, title: &str, body: &str) {
     );
 }
 
-/// The privacy statement, with an icon per commitment (in the order of [`Text::privacy`]).
+/// The privacy statement, with a check mark per commitment.
 fn privacy(ui: &mut egui::Ui, t: &Text) {
-    let icons = [
-        egui::include_image!("../assets/icons/laptop.svg"),
-        egui::include_image!("../assets/icons/memory-stick.svg"),
-        egui::include_image!("../assets/icons/eraser.svg"),
-        egui::include_image!("../assets/icons/download.svg"),
-        egui::include_image!("../assets/icons/eye-off.svg"),
-    ];
-    for (i, (icon, (title, body))) in icons.into_iter().zip(t.privacy).enumerate() {
+    for (i, (title, body)) in t.privacy.iter().enumerate() {
         if i > 0 {
             divider(ui);
         }
         ui.horizontal_top(|ui| {
             ui.add(
-                egui::Image::new(icon)
-                    .tint(FG_MUTED)
+                egui::Image::new(egui::include_image!("../assets/icons/check.svg"))
+                    .tint(theme::SUCCESS)
                     .fit_to_exact_size(Vec2::splat(18.0)),
             );
             ui.add_space(4.0);
