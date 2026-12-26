@@ -138,12 +138,16 @@ pub fn show(ui: &mut egui::Ui, view: &mut View<'_>) -> Option<Action> {
                     }),
                     Tab::Privacy => card(ui, |ui| statements(ui, &t.privacy)),
                     Tab::About => {
-                        header(ui, t);
+                        header(ui);
                         ui.add_space(16.0);
                         card(ui, |ui| {
                             statements(
                                 ui,
-                                &[(t.engine, "whisper.cpp"), (t.licence, "MIT / Apache-2.0")],
+                                &[
+                                    (t.version, env!("CARGO_PKG_VERSION")),
+                                    (t.engine, "whisper.cpp"),
+                                    (t.licence, "MIT / Apache-2.0"),
+                                ],
                             );
                         });
                         ui.label(
@@ -252,23 +256,15 @@ fn keycap(ui: &mut egui::Ui, key: &str) {
         });
 }
 
-fn header(ui: &mut egui::Ui, t: &Text) {
+fn header(ui: &mut egui::Ui) {
     ui.horizontal(|ui| {
         ui.add(egui::Image::new(&logo(ui.ctx())).fit_to_exact_size(Vec2::splat(32.0)));
         ui.add_space(4.0);
-        ui.vertical(|ui| {
-            ui.add_space(1.0);
-            ui.label(
-                RichText::new("RAGNA Voice")
-                    .font(theme::semibold(17.0))
-                    .color(FG),
-            );
-            ui.label(
-                RichText::new(format!("{} {}", t.version, env!("CARGO_PKG_VERSION")))
-                    .font(theme::regular(11.0))
-                    .color(FG_SUBTLE),
-            );
-        });
+        ui.label(
+            RichText::new("RAGNA Voice")
+                .font(theme::semibold(17.0))
+                .color(FG),
+        );
     });
 }
 
@@ -592,6 +588,7 @@ mod tests {
                 (Tab::Permissions, t.accessibility),
                 (Tab::Privacy, t.privacy[0].0),
                 (Tab::About, t.engine),
+                (Tab::About, env!("CARGO_PKG_VERSION")),
                 (Tab::About, COPYRIGHT),
             ] {
                 let texts = texts(tab, locale);
