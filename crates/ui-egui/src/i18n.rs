@@ -317,7 +317,7 @@ pub static GERMAN: Text = Text {
 
     tab_permissions: "Berechtigungen",
     microphone: "Mikrofon",
-    microphone_description: "Nimmt Sie auf, solange Sie die Tastenkombination gedrückt halten.",
+    microphone_description: "Nur aktiv, solange Sie diktieren.",
     accessibility: "Bedienungshilfen",
     accessibility_description: "Fügt den Text in die App ein, in der Sie gerade arbeiten.",
     open_system_settings: "Systemeinstellungen öffnen",
