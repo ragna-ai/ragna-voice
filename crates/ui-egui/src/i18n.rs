@@ -144,12 +144,13 @@ pub struct Text {
     pub key_space: &'static str,
     pub key_esc: &'static str,
 
-    pub section_general: &'static str,
+    pub tab_general: &'static str,
+    pub tab_interface: &'static str,
     pub app_language: &'static str,
     pub app_language_description: &'static str,
     pub system_language: &'static str,
 
-    pub section_permissions: &'static str,
+    pub tab_permissions: &'static str,
     pub microphone: &'static str,
     pub microphone_description: &'static str,
     pub accessibility: &'static str,
@@ -159,12 +160,11 @@ pub struct Text {
     pub grant: &'static str,
     pub not_granted: &'static str,
 
-    pub section_overlay: &'static str,
     pub show_timer: &'static str,
     pub show_timer_description: &'static str,
     pub transcribing: &'static str,
 
-    pub section_model: &'static str,
+    pub tab_model: &'static str,
     pub language: &'static str,
     pub language_description: &'static str,
     pub language_english_only: &'static str,
@@ -178,6 +178,15 @@ pub struct Text {
     pub download: &'static str,
     pub cancel: &'static str,
     pub models_hint: &'static str,
+
+    pub tab_privacy: &'static str,
+    /// Product commitments (`CONTEXT.md`, Properties) as title and text. Keep them
+    /// literally true.
+    pub privacy: [(&'static str, &'static str); 5],
+
+    pub tab_about: &'static str,
+    pub engine: &'static str,
+    pub licence: &'static str,
 
     pub notice_cap_title: &'static str,
     pub notice_cap_body: &'static str,
@@ -208,12 +217,13 @@ pub static ENGLISH: Text = Text {
     key_space: "Space",
     key_esc: "Esc",
 
-    section_general: "General",
+    tab_general: "General",
+    tab_interface: "Interface",
     app_language: "App language",
     app_language_description: "The language of menus and Settings.",
     system_language: "System",
 
-    section_permissions: "Permissions",
+    tab_permissions: "Permissions",
     microphone: "Microphone",
     microphone_description: "Records your voice while you hold the Hotkey.",
     accessibility: "Accessibility",
@@ -223,15 +233,14 @@ pub static ENGLISH: Text = Text {
     grant: "Grant…",
     not_granted: "Not granted yet",
 
-    section_overlay: "Overlay",
     show_timer: "Show recording time",
     show_timer_description: "Counts the seconds from your first word.",
     transcribing: "Transcribing…",
 
-    section_model: "Model",
-    language: "Language",
+    tab_model: "Model",
+    language: "Dictation language",
     language_description: "The language you speak. Automatic detects it.",
-    language_english_only: "This Model only transcribes English.",
+    language_english_only: "The Model in use only transcribes English. Choose a multilingual one under Model.",
     automatic: "Automatic",
     english: "English",
     english_compact: "English, compact",
@@ -242,6 +251,34 @@ pub static ENGLISH: Text = Text {
     download: "Download",
     cancel: "Cancel",
     models_hint: "Larger Models are more accurate but slower. English Models only transcribe English.",
+
+    tab_privacy: "Privacy",
+    privacy: [
+        (
+            "Local transcription",
+            "Your audio never leaves this Mac. The Model runs inside the app.",
+        ),
+        (
+            "Recordings stay in memory",
+            "Audio is never written to disk.",
+        ),
+        (
+            "No Transcript history",
+            "The app forgets each Transcript once it is pasted. It stays on the clipboard until you copy something else.",
+        ),
+        (
+            "One network call",
+            "Only when you download a Model, from Hugging Face. There is no update check.",
+        ),
+        (
+            "No telemetry, no analytics",
+            "The app reports nothing about your usage to anyone.",
+        ),
+    ],
+
+    tab_about: "About",
+    engine: "Transcription engine",
+    licence: "Licence",
 
     notice_cap_title: "Hit the 5-minute limit",
     notice_cap_body: "Transcribed the first portion.",
@@ -272,12 +309,13 @@ pub static GERMAN: Text = Text {
     key_space: "Leertaste",
     key_esc: "Esc",
 
-    section_general: "Allgemein",
+    tab_general: "Allgemein",
+    tab_interface: "Oberfläche",
     app_language: "App-Sprache",
     app_language_description: "Die Sprache von Menüs und Einstellungen.",
     system_language: "System",
 
-    section_permissions: "Berechtigungen",
+    tab_permissions: "Berechtigungen",
     microphone: "Mikrofon",
     microphone_description: "Nimmt Ihre Stimme auf, während Sie den Hotkey halten.",
     accessibility: "Bedienungshilfen",
@@ -287,15 +325,14 @@ pub static GERMAN: Text = Text {
     grant: "Erteilen…",
     not_granted: "Noch nicht erteilt",
 
-    section_overlay: "Overlay",
     show_timer: "Aufnahmezeit anzeigen",
     show_timer_description: "Zählt die Sekunden ab Ihrem ersten Wort.",
     transcribing: "Wird transkribiert…",
 
-    section_model: "Modell",
-    language: "Sprache",
+    tab_model: "Modell",
+    language: "Diktiersprache",
     language_description: "Die Sprache, die Sie sprechen. Automatisch erkennt sie selbst.",
-    language_english_only: "Dieses Modell transkribiert nur Englisch.",
+    language_english_only: "Das aktive Modell transkribiert nur Englisch. Wählen Sie unter „Modell“ ein mehrsprachiges.",
     automatic: "Automatisch",
     english: "Englisch",
     english_compact: "Englisch, kompakt",
@@ -306,6 +343,34 @@ pub static GERMAN: Text = Text {
     download: "Laden",
     cancel: "Abbrechen",
     models_hint: "Größere Modelle sind genauer, aber langsamer. Englische Modelle transkribieren nur Englisch.",
+
+    tab_privacy: "Datenschutz",
+    privacy: [
+        (
+            "Lokale Transkription",
+            "Ihre Aufnahmen verlassen diesen Mac nie. Das Modell läuft in der App.",
+        ),
+        (
+            "Aufnahmen bleiben im Arbeitsspeicher",
+            "Audio wird nie auf die Festplatte geschrieben.",
+        ),
+        (
+            "Kein Verlauf",
+            "Die App vergisst jeden Text, sobald er eingefügt ist. Er bleibt in der Zwischenablage, bis Sie etwas anderes kopieren.",
+        ),
+        (
+            "Ein einziger Netzwerkzugriff",
+            "Nur wenn Sie ein Modell laden, von Hugging Face. Es gibt keine Update-Prüfung.",
+        ),
+        (
+            "Keine Telemetrie, keine Analyse",
+            "Die App meldet niemandem etwas über Ihre Nutzung.",
+        ),
+    ],
+
+    tab_about: "Über",
+    engine: "Transkriptions-Engine",
+    licence: "Lizenz",
 
     notice_cap_title: "5-Minuten-Grenze erreicht",
     notice_cap_body: "Der erste Teil wurde transkribiert.",
