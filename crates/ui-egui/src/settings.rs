@@ -94,6 +94,8 @@ pub struct View<'a> {
 pub enum Action {
     Permission(PermissionAction),
     Model(models::Action),
+    /// Open the licence texts of the software the app is built from.
+    OpenLicences,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -163,6 +165,10 @@ pub fn show(ui: &mut egui::Ui, view: &mut View<'_>) -> Option<Action> {
                                 ],
                             );
                         });
+                        if external_link(ui, t.open_source_licences) {
+                            action = Some(Action::OpenLicences);
+                        }
+                        ui.add_space(8.0);
                         ui.label(
                             RichText::new(COPYRIGHT)
                                 .font(theme::regular(11.0))
@@ -435,6 +441,27 @@ pub(crate) fn icon_button(ui: &mut egui::Ui, icon: egui::ImageSource<'_>, label:
         .clicked()
 }
 
+/// A small link with an arrow, for things that open outside the app.
+fn external_link(ui: &mut egui::Ui, text: &str) -> bool {
+    ui.scope(|ui| {
+        // Only as high as the text, not a button.
+        ui.spacing_mut().interact_size.y = 0.0;
+        ui.horizontal(|ui| {
+            ui.spacing_mut().item_spacing.x = 4.0;
+            let link = ui.link(RichText::new(text).font(theme::regular(11.0)));
+            let icon = ui.add(
+                egui::Image::new(egui::include_image!("../assets/icons/external-link.svg"))
+                    .tint(theme::ACCENT)
+                    .fit_to_exact_size(Vec2::splat(11.0))
+                    .sense(Sense::click()),
+            );
+            link.clicked() || icon.clicked()
+        })
+        .inner
+    })
+    .inner
+}
+
 /// An iOS-style switch.
 fn toggle(ui: &mut egui::Ui, on: &mut bool) -> egui::Response {
     let size = egui::vec2(30.0, 17.0);
@@ -533,20 +560,7 @@ fn permission(
             if granted {
                 return;
             }
-            // Only as high as the text, not a button.
-            ui.spacing_mut().interact_size.y = 0.0;
-            ui.horizontal(|ui| {
-                ui.spacing_mut().item_spacing.x = 4.0;
-                let link =
-                    ui.link(RichText::new(t.open_system_settings).font(theme::regular(11.0)));
-                let icon = ui.add(
-                    egui::Image::new(egui::include_image!("../assets/icons/external-link.svg"))
-                        .tint(theme::ACCENT)
-                        .fit_to_exact_size(Vec2::splat(11.0))
-                        .sense(Sense::click()),
-                );
-                open_settings = link.clicked() || icon.clicked();
-            });
+            open_settings = external_link(ui, t.open_system_settings);
         },
         |ui| {
             if granted {
@@ -651,6 +665,7 @@ mod tests {
                 (Tab::Privacy, t.privacy[0].0),
                 (Tab::About, t.engine),
                 (Tab::About, env!("CARGO_PKG_VERSION")),
+                (Tab::About, t.open_source_licences),
                 (Tab::About, COPYRIGHT),
             ] {
                 let texts = texts(tab, locale);

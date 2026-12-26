@@ -19,6 +19,7 @@ tasks:
   ci       run the quality gates (fmt, clippy, test)
   icons    render the icons to target/icons (PNGs, plus a menu bar preview)
   models   download the bundled Model to target/models (SHA-256 checked, cached)
+  licences regenerate packaging/Open-Source Licences.txt (needs cargo-about 0.9)
   bundle   build and sign target/release/RAGNA Voice Dev.app (io.ragna.voice.dev);
            with --release, target/release/RAGNA Voice.app (io.ragna.voice)
   run      bundle, then launch the app; logs go to target/ragna-voice.log
@@ -68,6 +69,7 @@ fn main() -> ExitCode {
         Some("ci") => ci(),
         Some("icons") => icons().map(|_| ()),
         Some("models") => models().map(|_| ()),
+        Some("licences") => licences(),
         Some("bundle") => match env::args().nth(2).as_deref() {
             None => bundle(Variant::Dev, &sign_identity()).map(|_| ()),
             Some("--release") => bundle(Variant::Release, &sign_identity()).map(|_| ()),
@@ -133,6 +135,15 @@ fn sign_identity() -> String {
 fn bundle(variant: Variant, identity: &str) -> Result<PathBuf> {
     sh(env!("CARGO"), &["build", "--release", "-p", "ragna-voice"])?;
     let root = root();
+    let licences = root.join(LICENCES);
+    // A release must carry the licences of exactly what it is built from.
+    if variant == Variant::Release
+        && fs::read_to_string(&licences).ok() != Some(generate_licences()?)
+    {
+        return Err(format!(
+            "{LICENCES} is out of date: run `cargo xtask licences` and commit it"
+        ));
+    }
     let app = root
         .join("target/release")
         .join(format!("{}.app", variant.name()));
@@ -165,6 +176,10 @@ fn bundle(variant: Variant, identity: &str) -> Result<PathBuf> {
         .file_name()
         .ok_or("bundled Model path has no file name")?;
     fs::copy(&model, contents.join("Resources").join(file_name)).map_err(io)?;
+    let file_name = licences
+        .file_name()
+        .ok_or("licences path has no file name")?;
+    fs::copy(&licences, contents.join("Resources").join(file_name)).map_err(io)?;
     // Localised Info.plist strings (the microphone prompt), one folder per language.
     for language in ["en", "de"] {
         let folder = format!("{language}.lproj");
@@ -208,6 +223,72 @@ fn bundle(variant: Variant, identity: &str) -> Result<PathBuf> {
     // The designated requirement is what macOS ties permission grants to.
     sh("codesign", &["--display", "--requirements", "-", app_path])?;
     Ok(app)
+}
+
+/// The licence texts of everything the app is built from. Shipped in its Resources and
+/// opened from Settings, About.
+const LICENCES: &str = "packaging/Open-Source Licences.txt";
+
+/// What cargo-about can't see because it isn't a crate or the crate doesn't declare it.
+const OTHER_LICENCES: &[(&str, &str)] = &[
+    (
+        "whisper.cpp and ggml",
+        "vendor/whisper-rs-sys/whisper.cpp/LICENSE",
+    ),
+    (
+        "Whisper speech recognition Models",
+        "packaging/licences/whisper-model.txt",
+    ),
+    (
+        "Geist and Geist Mono fonts",
+        "crates/ui-egui/assets/fonts/OFL-Geist.txt",
+    ),
+    ("Hack font", "packaging/licences/hack-font.txt"),
+    (
+        "Lucide icons",
+        "crates/ui-egui/assets/icons/LICENSE-Lucide.txt",
+    ),
+];
+
+fn licences() -> Result {
+    fs::write(root().join(LICENCES), generate_licences()?).map_err(|e| e.to_string())
+}
+
+fn generate_licences() -> Result<String> {
+    let root = root();
+    let crates = root.join("target/licences-crates.txt");
+    sh(
+        env!("CARGO"),
+        &[
+            "about",
+            "generate",
+            "--locked",
+            "--fail",
+            "--manifest-path",
+            "apps/ragna-voice/Cargo.toml",
+            "--config",
+            "packaging/licences/about.toml",
+            "--output-file",
+            crates.to_str().ok_or("non-UTF-8 target path")?,
+            "packaging/licences/crates.hbs",
+        ],
+    )
+    .map_err(|e| format!("{e} (install it with `cargo install cargo-about --features cli`)"))?;
+    let read =
+        |path: &Path| fs::read_to_string(path).map_err(|e| format!("{}: {e}", path.display()));
+    let rule = "-".repeat(80);
+    let mut text = String::from(
+        "RAGNA Voice is built with the open-source software listed here. Each part keeps its own\n\
+         licence. RAGNA Voice itself is licensed under MIT OR Apache-2.0.\n\n\
+         It also contains the Rust standard library, Copyright (c) The Rust Project Contributors,\n\
+         licensed under MIT OR Apache-2.0. Both texts appear below.\n\n",
+    );
+    for (name, path) in OTHER_LICENCES {
+        let licence = read(&root.join(path))?;
+        text.extend([&rule, "\n", name, "\n\n", licence.trim(), "\n\n"]);
+    }
+    text += &read(&crates)?;
+    Ok(text)
 }
 
 /// Renders the icons into `target/icons`: the app icon as an `.iconset` (for

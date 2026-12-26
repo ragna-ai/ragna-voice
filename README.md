@@ -85,6 +85,7 @@ RAGNA_VOICE_MODEL=path/to/ggml-base.en.bin \
   cargo test -- --ignored                      # tests that need a real Model
 cargo xtask models                             # download the bundled Model to target/models
 cargo xtask icons                              # render the icons to target/icons
+cargo xtask licences                           # regenerate the licence texts shipped in the app (after dependency changes)
 ```
 
 `cargo xtask run` quits the installed release first, since both answer the same Hotkey. Reopen it from /Applications afterwards. Dev builds are signed ad-hoc, so each rebuild starts with no permissions. That is on purpose: it keeps the first-run permission flow tested.
