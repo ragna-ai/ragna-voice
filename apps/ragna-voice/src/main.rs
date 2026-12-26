@@ -251,6 +251,7 @@ struct App {
     /// Configured and positioned; that needs the monitor size, known after a frame.
     overlay_ready: bool,
     settings: SettingsWindow,
+    settings_tab: settings::Tab,
     /// Developer aid: with `RAGNA_VOICE_DEMO_OVERLAY=1` the overlay shows a fake
     /// Recording that started at this time, to look at it without holding the Hotkey.
     demo_overlay: Option<Instant>,
@@ -350,9 +351,12 @@ impl App {
         if microphone == Status::NotAsked {
             request_microphone(&ui);
         }
-        if microphone != Status::Granted || accessibility != Status::Granted {
+        let settings_tab = if microphone != Status::Granted || accessibility != Status::Granted {
             ui.send(Command::ShowSettings);
-        }
+            settings::Tab::Permissions
+        } else {
+            settings::Tab::General
+        };
 
         Ok(Self {
             _tray: tray,
@@ -362,6 +366,7 @@ impl App {
             live,
             overlay_ready: false,
             settings: SettingsWindow::Closed,
+            settings_tab,
             demo_overlay: std::env::var_os("RAGNA_VOICE_DEMO_OVERLAY").map(|_| Instant::now()),
             preferences,
             preferences_dirty: false,
@@ -575,7 +580,7 @@ impl App {
         let id = egui::ViewportId::from_hash_of("settings");
         let builder = egui::ViewportBuilder::default()
             .with_title(self.locale.text().settings_title)
-            .with_inner_size([480.0, 580.0]);
+            .with_inner_size(settings::SIZE);
         ctx.show_viewport_immediate(id, builder, |ui, _class| {
             if self.settings == SettingsWindow::Opening {
                 ragna_voice_platform::app::activate();
@@ -603,6 +608,7 @@ impl App {
             let mut app_language = i18n::Choice::from_code(&self.preferences.app_language);
             let language_names = std::mem::take(&mut self.language_names);
             let mut view = settings::View {
+                tab: &mut self.settings_tab,
                 locale: self.locale,
                 app_language: &mut app_language,
                 microphone: self.microphone,

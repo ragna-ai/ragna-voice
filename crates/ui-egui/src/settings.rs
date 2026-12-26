@@ -1,5 +1,5 @@
-//! The Settings window: a header, then one card per topic (General, Permissions,
-//! Overlay, Model), in the RAGNA look (`theme`) and the chosen language (`i18n`).
+//! The Settings window: a sidebar with one view per topic (`Tab`), in the RAGNA look
+//! (`theme`) and the chosen language (`i18n`).
 
 use egui::{Align, Color32, CornerRadius, Layout, Margin, RichText, Sense, Stroke, Vec2};
 use ragna_voice_platform::permissions::{Permission, Status};
@@ -10,9 +10,51 @@ use crate::i18n::{Choice, Locale, Text};
 use crate::models;
 use crate::theme::{self, FG, FG_MUTED, FG_SUBTLE, LINE, SURFACE};
 
+/// The size the Settings window opens with.
+pub const SIZE: Vec2 = Vec2::new(640.0, 580.0);
+
+const SIDEBAR_WIDTH: f32 = 160.0;
+
+const COPYRIGHT: &str = "© 2026 Sven Stadhouders";
+
+/// The views Settings is split into, in sidebar order.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub enum Tab {
+    General,
+    Interface,
+    Model,
+    Permissions,
+    Privacy,
+    About,
+}
+
+impl Tab {
+    const ALL: [Self; 6] = [
+        Self::General,
+        Self::Interface,
+        Self::Model,
+        Self::Permissions,
+        Self::Privacy,
+        Self::About,
+    ];
+
+    fn label(self, t: &Text) -> &'static str {
+        match self {
+            Self::General => t.tab_general,
+            Self::Interface => t.tab_interface,
+            Self::Model => t.tab_model,
+            Self::Permissions => t.tab_permissions,
+            Self::Privacy => t.tab_privacy,
+            Self::About => t.tab_about,
+        }
+    }
+}
+
 /// What Settings shows. Built by the app every frame.
 #[derive(Debug)]
 pub struct View<'a> {
+    /// The open tab; the sidebar edits it in place.
+    pub tab: &'a mut Tab,
     /// The interface language in effect.
     pub locale: Locale,
     /// The interface language setting; the picker edits it in place.
@@ -53,59 +95,127 @@ pub fn show(ui: &mut egui::Ui, view: &mut View<'_>) -> Option<Action> {
     theme::apply(ui.style_mut());
     let t = view.locale.text();
     let mut action = None;
+    egui::Panel::left("settings-nav")
+        .resizable(false)
+        .exact_size(SIDEBAR_WIDTH)
+        .frame(
+            egui::Frame::new()
+                .fill(SURFACE)
+                .inner_margin(Margin::symmetric(10, 20)),
+        )
+        .show(ui, |ui| nav(ui, t, view));
     egui::Frame::new()
         .fill(theme::CANVAS)
         .inner_margin(Margin::same(20))
         .show(ui, |ui| {
             ui.set_min_size(ui.available_size());
-            egui::ScrollArea::vertical().show(ui, |ui| {
-                header(ui, t);
-                ui.add_space(12.0);
-                usage(ui, t);
-                ui.add_space(16.0);
-
-                section(ui, t.section_general);
-                card(ui, |ui| {
-                    app_language_row(ui, t, view.locale, view.app_language);
-                });
-
-                section(ui, t.section_permissions);
-                card(ui, |ui| {
-                    permission(ui, t, Permission::Microphone, view.microphone, &mut action);
-                    divider(ui);
-                    permission(
-                        ui,
-                        t,
-                        Permission::Accessibility,
-                        view.accessibility,
-                        &mut action,
-                    );
-                });
-
-                section(ui, t.section_overlay);
-                card(ui, |ui| {
-                    row(ui, t.show_timer, t.show_timer_description, |ui| {
-                        toggle(ui, &mut *view.show_timer);
-                    });
-                });
-
-                section(ui, t.section_model);
-                card(ui, |ui| {
-                    language_row(ui, t, view.language, view.multilingual, view.language_names);
-                    divider(ui);
-                    if let Some(clicked) = models::show(
-                        ui,
-                        view.locale,
-                        view.models,
-                        view.downloading,
-                        view.model_error,
-                    ) {
-                        action = Some(Action::Model(clicked));
+            // Salted by tab, so each keeps its own scroll position.
+            egui::ScrollArea::vertical()
+                .id_salt(*view.tab)
+                .show(ui, |ui| match *view.tab {
+                    Tab::General => general(ui, t, view),
+                    Tab::Interface => interface(ui, t, view),
+                    Tab::Model => card(ui, |ui| {
+                        action = models::show(
+                            ui,
+                            view.locale,
+                            view.models,
+                            view.downloading,
+                            view.model_error,
+                        )
+                        .map(Action::Model);
+                    }),
+                    Tab::Permissions => card(ui, |ui| {
+                        permission(ui, t, Permission::Microphone, view.microphone, &mut action);
+                        divider(ui);
+                        permission(
+                            ui,
+                            t,
+                            Permission::Accessibility,
+                            view.accessibility,
+                            &mut action,
+                        );
+                    }),
+                    Tab::Privacy => card(ui, |ui| statements(ui, &t.privacy)),
+                    Tab::About => {
+                        header(ui, t);
+                        ui.add_space(16.0);
+                        card(ui, |ui| {
+                            statements(
+                                ui,
+                                &[(t.engine, "whisper.cpp"), (t.licence, "MIT / Apache-2.0")],
+                            );
+                        });
+                        ui.label(
+                            RichText::new(COPYRIGHT)
+                                .font(theme::regular(11.0))
+                                .color(FG_SUBTLE),
+                        );
                     }
                 });
-            });
         });
     action
+}
+
+/// The sidebar. A dot marks Permissions while one is missing.
+fn nav(ui: &mut egui::Ui, t: &Text, view: &mut View<'_>) {
+    let missing = view.microphone != Status::Granted || view.accessibility != Status::Granted;
+    ui.with_layout(Layout::top_down_justified(Align::Min), |ui| {
+        ui.spacing_mut().item_spacing.y = 4.0;
+        ui.spacing_mut().interact_size.y = 28.0;
+        for tab in Tab::ALL {
+            let selected = *view.tab == tab;
+            let color = if selected { FG } else { FG_MUTED };
+            let label = RichText::new(tab.label(t))
+                .font(theme::medium(13.0))
+                .color(color);
+            let mut button = egui::Button::selectable(selected, label);
+            if selected {
+                button = button.fill(theme::NAVY_700);
+            }
+            let response = ui.add(button);
+            if response.clicked() {
+                *view.tab = tab;
+            }
+            if tab == Tab::Permissions && missing {
+                let dot = response.rect.right_center() - egui::vec2(12.0, 0.0);
+                ui.painter().circle_filled(dot, 3.0, theme::ERROR);
+                response.on_hover_text(t.not_granted);
+            }
+        }
+    });
+}
+
+fn general(ui: &mut egui::Ui, t: &Text, view: &mut View<'_>) {
+    card(ui, |ui| {
+        language_row(ui, t, view.language, view.multilingual, view.language_names);
+    });
+    usage(ui, t);
+}
+
+fn interface(ui: &mut egui::Ui, t: &Text, view: &mut View<'_>) {
+    card(ui, |ui| {
+        app_language_row(ui, t, view.locale, view.app_language);
+        divider(ui);
+        row(ui, t.show_timer, t.show_timer_description, |ui| {
+            toggle(ui, &mut *view.show_timer);
+        });
+    });
+}
+
+/// Titles with a line of text each, using the full width of a card.
+fn statements(ui: &mut egui::Ui, items: &[(&str, &str)]) {
+    for (i, (title, body)) in items.iter().enumerate() {
+        if i > 0 {
+            divider(ui);
+        }
+        ui.label(RichText::new(*title).font(theme::medium(13.0)).color(FG));
+        ui.label(
+            RichText::new(*body)
+                .font(theme::regular(11.0))
+                .color(FG_MUTED),
+        );
+    }
 }
 
 /// How to dictate, with the keys drawn as keycaps. Words, not ⌃⌥ glyphs: neither Geist
@@ -176,16 +286,6 @@ fn logo(ctx: &egui::Context) -> egui::TextureHandle {
     let texture = ctx.load_texture("logo", image, egui::TextureOptions::LINEAR);
     ctx.data_mut(|d| d.insert_temp(id, texture.clone()));
     texture
-}
-
-fn section(ui: &mut egui::Ui, title: &str) {
-    ui.add_space(4.0);
-    ui.label(
-        RichText::new(title)
-            .font(theme::medium(12.0))
-            .color(FG_MUTED),
-    );
-    ui.add_space(2.0);
 }
 
 fn card(ui: &mut egui::Ui, contents: impl FnOnce(&mut egui::Ui)) {
@@ -410,5 +510,101 @@ fn permission(
         *action = Some(Action::Permission(PermissionAction::OpenSettings(
             permission,
         )));
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn collect(shape: &egui::Shape, out: &mut Vec<(egui::Rect, String)>) {
+        match shape {
+            egui::Shape::Text(text) => {
+                out.push((text.visual_bounding_rect(), text.galley.text().to_owned()));
+            }
+            egui::Shape::Vec(shapes) => shapes.iter().for_each(|s| collect(s, out)),
+            _ => {}
+        }
+    }
+
+    /// The texts Settings draws on `tab`, in drawing order, in a window of the app's size.
+    fn texts(tab: Tab, locale: Locale) -> Vec<(egui::Rect, String)> {
+        let ctx = egui::Context::default();
+        theme::install(&ctx);
+        let names: Vec<String> = lang::LANGUAGES.iter().map(|l| l.name.to_owned()).collect();
+        let rows = [models::Row {
+            model: &ragna_voice_models::BUNDLED,
+            installed: true,
+            active: true,
+            downloading: None,
+            bundled: true,
+        }];
+        let mut out = Vec::new();
+        // Twice: egui settles sizes on the second frame.
+        for _ in 0..2 {
+            let input = egui::RawInput {
+                screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, SIZE)),
+                ..Default::default()
+            };
+            let mut output = ctx.run_ui(input, |ui| {
+                let mut view = View {
+                    tab: &mut { tab },
+                    locale,
+                    app_language: &mut Choice::System,
+                    microphone: Status::Granted,
+                    accessibility: Status::Denied,
+                    show_timer: &mut false,
+                    language: &mut { lang::AUTOMATIC },
+                    multilingual: true,
+                    language_names: &names,
+                    models: &rows,
+                    downloading: false,
+                    model_error: None,
+                };
+                show(ui, &mut view);
+            });
+            // Nothing is painted here, so the font textures go unused.
+            output.textures_delta.clear();
+            out.clear();
+            for clipped in &output.shapes {
+                collect(&clipped.shape, &mut out);
+            }
+        }
+        out
+    }
+
+    #[test]
+    fn general_starts_with_the_dictation_language() {
+        for locale in [Locale::English, Locale::German] {
+            let texts = texts(Tab::General, locale);
+            assert_eq!(texts[Tab::ALL.len()].1, locale.text().language);
+        }
+    }
+
+    #[test]
+    fn every_tab_shows_its_content_within_the_window() {
+        for locale in [Locale::English, Locale::German] {
+            let t = locale.text();
+            for (tab, expected) in [
+                (Tab::General, t.language),
+                (Tab::Interface, t.app_language),
+                (Tab::Model, t.models_hint),
+                (Tab::Permissions, t.accessibility),
+                (Tab::Privacy, t.privacy[0].0),
+                (Tab::About, t.engine),
+                (Tab::About, COPYRIGHT),
+            ] {
+                let texts = texts(tab, locale);
+                assert!(texts.iter().any(|(_, s)| s == expected), "{tab:?}");
+                for (rect, s) in &texts {
+                    let right = if Tab::ALL.iter().any(|tab| tab.label(t) == s) {
+                        SIDEBAR_WIDTH - 10.0
+                    } else {
+                        SIZE.x - 20.0
+                    };
+                    assert!(rect.right() <= right, "{locale:?} {tab:?}: {s} at {rect:?}");
+                }
+            }
+        }
     }
 }
