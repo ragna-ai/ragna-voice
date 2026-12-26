@@ -4,7 +4,7 @@ members = ["crates/*", "apps/*", "xtask"]
 exclude = ["vendor/whisper-rs-sys"]
 
 [workspace.package]
-version = "0.2.0"
+version = "0.2.1"
 edition = "2024"
 rust-version = "1.99"
 license = "MIT OR Apache-2.0"
@@ -34,7 +34,7 @@ all = { level = "warn", priority = -1 }
 pedantic = { level = "warn", priority = -1 }
 module_name_repetitions = "allow"
 
-# whisper-rs-sys 0.15.0 with whisper.cpp 1.9.5. See vendor/whisper-rs-sys/README.md.
+# whisper-rs-sys 0.15.0 with whisper.cpp 1.9.6. See vendor/whisper-rs-sys/README.md.
 [patch.crates-io]
 whisper-rs-sys = { path = "vendor/whisper-rs-sys" }
 
