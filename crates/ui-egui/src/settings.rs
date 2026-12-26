@@ -424,6 +424,17 @@ pub(crate) fn secondary(ui: &mut egui::Ui, text: &str, enabled: bool) -> bool {
         .clicked()
 }
 
+/// A quiet button with only an icon. `label` is its tooltip and accessible name.
+pub(crate) fn icon_button(ui: &mut egui::Ui, icon: egui::ImageSource<'_>, label: &str) -> bool {
+    let image = egui::Image::new(icon)
+        .tint(FG_MUTED)
+        .alt_text(label)
+        .fit_to_exact_size(Vec2::splat(14.0));
+    ui.add(egui::Button::image(image).frame_when_inactive(false))
+        .on_hover_text(label)
+        .clicked()
+}
+
 /// An iOS-style switch.
 fn toggle(ui: &mut egui::Ui, on: &mut bool) -> egui::Response {
     let size = egui::vec2(30.0, 17.0);
@@ -519,10 +530,23 @@ fn permission(
         if granted { FG } else { theme::ERROR },
         description,
         |ui| {
-            open_settings = !granted
-                && ui
-                    .link(RichText::new(t.open_system_settings).font(theme::regular(11.0)))
-                    .clicked();
+            if granted {
+                return;
+            }
+            // Only as high as the text, not a button.
+            ui.spacing_mut().interact_size.y = 0.0;
+            ui.horizontal(|ui| {
+                ui.spacing_mut().item_spacing.x = 4.0;
+                let link =
+                    ui.link(RichText::new(t.open_system_settings).font(theme::regular(11.0)));
+                let icon = ui.add(
+                    egui::Image::new(egui::include_image!("../assets/icons/external-link.svg"))
+                        .tint(theme::ACCENT)
+                        .fit_to_exact_size(Vec2::splat(11.0))
+                        .sense(Sense::click()),
+                );
+                open_settings = link.clicked() || icon.clicked();
+            });
         },
         |ui| {
             if granted {

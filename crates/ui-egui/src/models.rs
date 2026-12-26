@@ -78,7 +78,8 @@ pub fn show(
                 if settings::secondary(ui, t.use_model, true) {
                     action = Some(Action::Use(row.model));
                 }
-                if !row.bundled && settings::secondary(ui, t.delete, true) {
+                let trash = egui::include_image!("../assets/icons/trash.svg");
+                if !row.bundled && settings::icon_button(ui, trash, t.delete) {
                     action = Some(Action::Delete(row.model));
                 }
             } else if settings::secondary(ui, t.download, !busy) {
