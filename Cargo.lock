@@ -3256,7 +3256,7 @@ checksum = "985ede7b27e96936c369ba18787c9178af0ef38d130792fc88e936242a7071c4"
 
 [[package]]
 name = "ragna-voice"
-version = "0.1.1"
+version = "0.2.0"
 dependencies = [
  "eframe",
  "env_logger",
@@ -3275,7 +3275,7 @@ dependencies = [
 
 [[package]]
 name = "ragna-voice-audio"
-version = "0.1.1"
+version = "0.2.0"
 dependencies = [
  "cpal",
  "ragna-voice-core",
@@ -3284,7 +3284,7 @@ dependencies = [
 
 [[package]]
 name = "ragna-voice-cli"
-version = "0.1.1"
+version = "0.2.0"
 dependencies = [
  "hound",
  "ragna-voice-audio",
@@ -3294,15 +3294,15 @@ dependencies = [
 
 [[package]]
 name = "ragna-voice-core"
-version = "0.1.1"
+version = "0.2.0"
 
 [[package]]
 name = "ragna-voice-icon"
-version = "0.1.1"
+version = "0.2.0"
 
 [[package]]
 name = "ragna-voice-models"
-version = "0.1.1"
+version = "0.2.0"
 dependencies = [
  "sha2",
  "ureq",
@@ -3310,7 +3310,7 @@ dependencies = [
 
 [[package]]
 name = "ragna-voice-platform"
-version = "0.1.1"
+version = "0.2.0"
 dependencies = [
  "block2 0.6.2",
  "global-hotkey",
@@ -3329,7 +3329,7 @@ dependencies = [
 
 [[package]]
 name = "ragna-voice-transcribe"
-version = "0.1.1"
+version = "0.2.0"
 dependencies = [
  "ragna-voice-core",
  "whisper-rs",
@@ -3337,7 +3337,7 @@ dependencies = [
 
 [[package]]
 name = "ragna-voice-ui-egui"
-version = "0.1.1"
+version = "0.2.0"
 dependencies = [
  "egui",
  "egui_extras",
@@ -5134,7 +5134,7 @@ checksum = "e450f9b2ed1dff33c94c12589a87338689467b9c4f5d8a5710bd09a847d2c8a7"
 
 [[package]]
 name = "xtask"
-version = "0.1.1"
+version = "0.2.0"
 dependencies = [
  "png",
  "ragna-voice-icon",
