@@ -1,7 +1,9 @@
 //! The Settings window: a sidebar with one view per topic (`Tab`), in the RAGNA look
 //! (`theme`) and the chosen language (`i18n`).
 
-use egui::{Align, Color32, CornerRadius, Layout, Margin, RichText, Sense, Stroke, Vec2};
+use egui::{
+    Align, AtomExt as _, Color32, CornerRadius, Layout, Margin, RichText, Sense, Stroke, Vec2,
+};
 use ragna_voice_platform::permissions::{Permission, Status};
 
 use ragna_voice_core::language::{self as lang, Language};
@@ -11,9 +13,9 @@ use crate::models;
 use crate::theme::{self, FG, FG_MUTED, FG_SUBTLE, LINE, SURFACE};
 
 /// The size the Settings window opens with.
-pub const SIZE: Vec2 = Vec2::new(640.0, 580.0);
+pub const SIZE: Vec2 = Vec2::new(660.0, 580.0);
 
-const SIDEBAR_WIDTH: f32 = 160.0;
+const SIDEBAR_WIDTH: f32 = 180.0;
 
 const COPYRIGHT: &str = "© 2026 Sven Stadhouders";
 
@@ -46,6 +48,17 @@ impl Tab {
             Self::Permissions => t.tab_permissions,
             Self::Privacy => t.tab_privacy,
             Self::About => t.tab_about,
+        }
+    }
+
+    fn icon(self) -> egui::ImageSource<'static> {
+        match self {
+            Self::General => egui::include_image!("../assets/icons/settings.svg"),
+            Self::Interface => egui::include_image!("../assets/icons/app-window.svg"),
+            Self::Model => egui::include_image!("../assets/icons/cpu.svg"),
+            Self::Permissions => egui::include_image!("../assets/icons/key-round.svg"),
+            Self::Privacy => egui::include_image!("../assets/icons/shield-check.svg"),
+            Self::About => egui::include_image!("../assets/icons/info.svg"),
         }
     }
 }
@@ -173,7 +186,10 @@ fn nav(ui: &mut egui::Ui, t: &Text, view: &mut View<'_>) {
             let label = RichText::new(tab.label(t))
                 .font(theme::medium(13.0))
                 .color(color);
-            let mut button = egui::Button::selectable(selected, label);
+            let icon = egui::Image::new(tab.icon())
+                .tint(color)
+                .atom_size(Vec2::splat(16.0));
+            let mut button = egui::Button::selectable(selected, (icon, label)).gap(8.0);
             if selected {
                 button = button.fill(theme::NAVY_700);
             }
