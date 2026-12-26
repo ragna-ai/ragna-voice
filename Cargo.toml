@@ -20,9 +20,9 @@ ragna-voice-models = { path = "crates/models" }
 ragna-voice-platform = { path = "crates/platform" }
 ragna-voice-ui-egui = { path = "crates/ui-egui" }
 
-eframe = { version = "0.36", default-features = false, features = ["accesskit", "default_fonts", "persistence", "wgpu"] }
-egui = "0.36"
-tray-icon = "0.26"
+eframe = { version = "0.38", default-features = false, features = ["accesskit", "default_fonts", "persistence", "wgpu"] }
+egui = "0.38"
+tray-icon = "0.29"
 winit = { version = "0.30", default-features = false }
 
 [workspace.lints.rust]

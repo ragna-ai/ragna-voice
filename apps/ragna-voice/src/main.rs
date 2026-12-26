@@ -331,7 +331,7 @@ impl App {
 
         let (settings_id, quit_id) = (settings.id().clone(), quit.id().clone());
         let menu_ui = ui.clone();
-        MenuEvent::set_event_handler(Some(move |event: MenuEvent| {
+        MenuEvent::set_event_handler(Some(Arc::new(move |event: MenuEvent| {
             let command = if event.id == settings_id {
                 Command::ShowSettings
             } else if event.id == quit_id {
@@ -340,7 +340,7 @@ impl App {
                 return;
             };
             menu_ui.send(command);
-        }));
+        })));
 
         let microphone = Permission::Microphone.status();
         let accessibility = Permission::Accessibility.status();
