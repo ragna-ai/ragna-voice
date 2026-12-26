@@ -14,7 +14,7 @@ egui.workspace = true
 ragna-voice-platform.workspace = true
 ragna-voice-models.workspace = true
 ragna-voice-icon.workspace = true
-egui_extras = { version = "0.36", default-features = false, features = ["svg"] }
+egui_extras = { version = "0.38", default-features = false, features = ["svg"] }
 
 [lints]
 workspace = true

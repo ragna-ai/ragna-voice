@@ -165,7 +165,7 @@ fn header(ui: &mut egui::Ui, t: &Text) {
 /// The app icon as a texture, created once per context.
 fn logo(ctx: &egui::Context) -> egui::TextureHandle {
     const PX: u32 = 96;
-    let id = egui::Id::new("ragna-voice-logo");
+    let id = egui::Id::unique("ragna-voice-logo");
     if let Some(texture) = ctx.data(|d| d.get_temp::<egui::TextureHandle>(id)) {
         return texture;
     }
@@ -298,7 +298,7 @@ fn toggle(ui: &mut egui::Ui, on: &mut bool) -> egui::Response {
         *on = !*on;
         response.mark_changed();
     }
-    response.widget_info(|| egui::WidgetInfo::selected(egui::WidgetType::Checkbox, true, *on, ""));
+    response.widget_info(|| egui::WidgetInfo::selected(egui::Role::CheckBox, true, *on, ""));
     let t = ui.ctx().animate_bool_responsive(response.id, *on);
     let track = if *on { theme::ACCENT } else { theme::NAVY_700 };
     let radius = rect.height() / 2.0;
