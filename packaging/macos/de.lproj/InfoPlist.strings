@@ -1,2 +1,2 @@
 /* Shown by macOS when RAGNA Voice asks for the microphone. */
-"NSMicrophoneUsageDescription" = "Nur aktiv, solange Sie den Diktier-Hotkey halten. Die Aufnahme bleibt auf Ihrem Mac und wird nach der Transkription verworfen.";
+"NSMicrophoneUsageDescription" = "Das Mikrofon ist nur aktiv, solange Sie die Tastenkombination zum Diktieren gedrückt halten. Die Aufnahme bleibt auf Ihrem Mac und wird nach der Transkription verworfen.";

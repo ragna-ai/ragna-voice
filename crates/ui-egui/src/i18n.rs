@@ -187,6 +187,7 @@ pub struct Text {
     pub tab_about: &'static str,
     pub engine: &'static str,
     pub licence: &'static str,
+    pub licence_names: &'static str,
 
     pub notice_cap_title: &'static str,
     pub notice_cap_body: &'static str,
@@ -239,7 +240,7 @@ pub static ENGLISH: Text = Text {
 
     tab_model: "Model",
     language: "Dictation language",
-    language_description: "The language you speak. Automatic detects it.",
+    language_description: "Automatic detects your language, but setting it is recommended.",
     language_english_only: "The Model in use only transcribes English. Choose a multilingual one under Model.",
     automatic: "Automatic",
     english: "English",
@@ -278,7 +279,8 @@ pub static ENGLISH: Text = Text {
 
     tab_about: "About",
     engine: "Transcription engine",
-    licence: "Licence",
+    licence: "App licence",
+    licence_names: "MIT or Apache-2.0",
 
     notice_cap_title: "Hit the 5-minute limit",
     notice_cap_body: "Transcribed the first portion.",
@@ -295,7 +297,7 @@ pub static ENGLISH: Text = Text {
 };
 
 pub static GERMAN: Text = Text {
-    settings_title: "RAGNA Voice Einstellungen",
+    settings_title: "Einstellungen für RAGNA Voice",
     menu_settings: "Einstellungen…",
     menu_quit: "RAGNA Voice beenden",
 
@@ -303,7 +305,7 @@ pub static GERMAN: Text = Text {
     hint_hold: "Halten Sie",
     hint_to_dictate: "gedrückt, um zu diktieren.",
     hint_press: "Drücken Sie",
-    hint_to_discard: "beim Halten, um zu verwerfen.",
+    hint_to_discard: "während der Aufnahme, um sie zu verwerfen.",
     key_control: "Control",
     key_option: "Option",
     key_space: "Leertaste",
@@ -312,18 +314,18 @@ pub static GERMAN: Text = Text {
     tab_general: "Allgemein",
     tab_interface: "Oberfläche",
     app_language: "App-Sprache",
-    app_language_description: "Die Sprache von Menüs und Einstellungen.",
-    system_language: "System",
+    app_language_description: "Für Menüs und Einstellungen.",
+    system_language: "Systemsprache",
 
     tab_permissions: "Berechtigungen",
     microphone: "Mikrofon",
-    microphone_description: "Nimmt Ihre Stimme auf, während Sie den Hotkey halten.",
+    microphone_description: "Nur aktiv, solange Sie diktieren.",
     accessibility: "Bedienungshilfen",
-    accessibility_description: "Fügt Text in die App ein, die Sie gerade verwenden.",
+    accessibility_description: "Fügt den Text in die App ein, in der Sie gerade arbeiten.",
     open_system_settings: "Systemeinstellungen öffnen",
-    granted: "Erteilt",
-    grant: "Erteilen…",
-    not_granted: "Noch nicht erteilt",
+    granted: "Erlaubt",
+    grant: "Erlauben…",
+    not_granted: "Noch nicht erlaubt",
 
     show_timer: "Aufnahmezeit anzeigen",
     show_timer_description: "Zählt die Sekunden ab Ihrem ersten Wort.",
@@ -331,8 +333,8 @@ pub static GERMAN: Text = Text {
 
     tab_model: "Modell",
     language: "Diktiersprache",
-    language_description: "Die Sprache, die Sie sprechen. Automatisch erkennt sie selbst.",
-    language_english_only: "Das aktive Modell transkribiert nur Englisch. Wählen Sie unter „Modell“ ein mehrsprachiges.",
+    language_description: "„Automatisch“ erkennt die Sprache von selbst. Empfohlen ist aber, sie fest einzustellen.",
+    language_english_only: "Das aktive Modell versteht nur Englisch. Mehrsprachige finden Sie unter „Modell“.",
     automatic: "Automatisch",
     english: "Englisch",
     english_compact: "Englisch, kompakt",
@@ -342,7 +344,7 @@ pub static GERMAN: Text = Text {
     delete: "Löschen",
     download: "Laden",
     cancel: "Abbrechen",
-    models_hint: "Größere Modelle sind genauer, aber langsamer. Englische Modelle transkribieren nur Englisch.",
+    models_hint: "Größere Modelle sind genauer, aber langsamer. Englische Modelle verstehen nur Englisch.",
 
     tab_privacy: "Datenschutz",
     privacy: [
@@ -352,36 +354,37 @@ pub static GERMAN: Text = Text {
         ),
         (
             "Aufnahmen bleiben im Arbeitsspeicher",
-            "Audio wird nie auf die Festplatte geschrieben.",
+            "Audio wird nie auf der Festplatte gespeichert.",
         ),
         (
             "Kein Verlauf",
-            "Die App vergisst jeden Text, sobald er eingefügt ist. Er bleibt in der Zwischenablage, bis Sie etwas anderes kopieren.",
+            "Sobald Ihr Text eingefügt ist, vergisst ihn die App. In der Zwischenablage bleibt er, bis Sie etwas anderes kopieren.",
         ),
         (
-            "Ein einziger Netzwerkzugriff",
-            "Nur wenn Sie ein Modell laden, von Hugging Face. Es gibt keine Update-Prüfung.",
+            "Nur ein Netzwerkzugriff",
+            "Die App geht nur online, wenn Sie ein Modell von Hugging Face laden. Nach Updates sucht sie nicht.",
         ),
         (
-            "Keine Telemetrie, keine Analyse",
-            "Die App meldet niemandem etwas über Ihre Nutzung.",
+            "Keine Telemetrie, keine Nutzungsanalyse",
+            "Die App gibt keine Daten über Ihre Nutzung weiter.",
         ),
     ],
 
     tab_about: "Über",
-    engine: "Transkriptions-Engine",
-    licence: "Lizenz",
+    engine: "Spracherkennung",
+    licence: "App-Lizenz",
+    licence_names: "MIT oder Apache-2.0",
 
     notice_cap_title: "5-Minuten-Grenze erreicht",
-    notice_cap_body: "Der erste Teil wurde transkribiert.",
+    notice_cap_body: "Ihr Text bis zu dieser Grenze wurde transkribiert.",
     notice_paste_title: "Einfügen fehlgeschlagen",
-    notice_paste_body: "Der Text liegt in der Zwischenablage. Erteilen Sie Bedienungshilfen für automatisches Einfügen.",
+    notice_paste_body: "Ihr Text liegt in der Zwischenablage. Damit er automatisch eingefügt wird, erlauben Sie den Zugriff auf die Bedienungshilfen.",
     notice_failed_title: "Transkription fehlgeschlagen",
 
     error_disk: "Das Modell konnte nicht gespeichert werden.",
     error_network: "Download fehlgeschlagen. Bitte prüfen Sie Ihre Internetverbindung.",
-    error_damaged: "Der Download war beschädigt. Bitte versuchen Sie es erneut.",
-    error_too_large: "Der Download war größer als erwartet und wurde gestoppt.",
+    error_damaged: "Die geladene Datei ist beschädigt. Bitte versuchen Sie es erneut.",
+    error_too_large: "Die Datei war größer als erwartet. Der Download wurde gestoppt.",
     error_cancelled: "Abgebrochen.",
     error_bundled: "Das mitgelieferte Modell kann nicht gelöscht werden.",
 };
