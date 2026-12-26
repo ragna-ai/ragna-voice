@@ -187,6 +187,7 @@ pub struct Text {
     pub tab_about: &'static str,
     pub engine: &'static str,
     pub licence: &'static str,
+    pub licence_names: &'static str,
 
     pub notice_cap_title: &'static str,
     pub notice_cap_body: &'static str,
@@ -278,7 +279,8 @@ pub static ENGLISH: Text = Text {
 
     tab_about: "About",
     engine: "Transcription engine",
-    licence: "Licence",
+    licence: "App licence",
+    licence_names: "MIT or Apache-2.0",
 
     notice_cap_title: "Hit the 5-minute limit",
     notice_cap_body: "Transcribed the first portion.",
@@ -370,7 +372,8 @@ pub static GERMAN: Text = Text {
 
     tab_about: "Über",
     engine: "Spracherkennung",
-    licence: "Lizenz",
+    licence: "App-Lizenz",
+    licence_names: "MIT oder Apache-2.0",
 
     notice_cap_title: "5-Minuten-Grenze erreicht",
     notice_cap_body: "Ihr Text bis zu dieser Grenze wurde transkribiert.",

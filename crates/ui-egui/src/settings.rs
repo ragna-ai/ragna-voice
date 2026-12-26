@@ -159,7 +159,7 @@ pub fn show(ui: &mut egui::Ui, view: &mut View<'_>) -> Option<Action> {
                                 &[
                                     (t.version, env!("CARGO_PKG_VERSION")),
                                     (t.engine, "whisper.cpp"),
-                                    (t.licence, "MIT / Apache-2.0"),
+                                    (t.licence, t.licence_names),
                                 ],
                             );
                         });
