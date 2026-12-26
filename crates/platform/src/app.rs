@@ -1,10 +1,23 @@
 //! The app process as a whole.
 
+use std::io;
+use std::path::Path;
+use std::process::Command;
+
 /// The running app's bundle identifier (`io.ragna.voice`, or `io.ragna.voice.dev` for
 /// dev builds); `None` when running as a bare binary.
 #[must_use]
 pub fn bundle_id() -> Option<String> {
     imp::bundle_id()
+}
+
+/// Opens a file in the user's default app for it.
+///
+/// # Errors
+///
+/// `open` could not be started.
+pub fn open_file(path: &Path) -> io::Result<()> {
+    Command::new("open").arg(path).spawn().map(drop)
 }
 
 /// Brings the app and its key window to the front. A menu-bar-only (`LSUIElement`)

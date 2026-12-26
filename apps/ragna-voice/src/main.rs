@@ -107,10 +107,28 @@ fn model_store() -> Store {
     let dir = eframe::storage_dir("RAGNA Voice")
         .unwrap_or_else(std::env::temp_dir)
         .join("Models");
-    let resources = std::env::current_exe()
-        .ok()
-        .and_then(|exe| Some(exe.parent()?.parent()?.join("Resources")));
-    Store::new(dir, resources)
+    Store::new(dir, resources())
+}
+
+/// The app bundle's Resources folder.
+fn resources() -> Option<PathBuf> {
+    let exe = std::env::current_exe().ok()?;
+    Some(exe.parent()?.parent()?.join("Resources"))
+}
+
+/// Opens the licence texts `cargo xtask bundle` puts in Resources.
+fn open_licences() {
+    let path = resources()
+        .map(|dir| dir.join("Open-Source Licences.txt"))
+        .filter(|path| path.is_file());
+    match path {
+        Some(path) => {
+            if let Err(e) = ragna_voice_platform::app::open_file(&path) {
+                log::error!("could not open the licences: {e}");
+            }
+        }
+        None => log::warn!("no licences file: not running from an app bundle"),
+    }
 }
 
 /// The Model to load: the developer override, else the user's choice if it is still
@@ -642,6 +660,7 @@ impl App {
                     self.poll_permissions();
                 }
                 Some(settings::Action::Model(action)) => self.perform_model(action, ui.ctx()),
+                Some(settings::Action::OpenLicences) => open_licences(),
                 None => {}
             }
         });
