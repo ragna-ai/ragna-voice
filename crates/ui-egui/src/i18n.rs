@@ -348,7 +348,7 @@ pub static GERMAN: Text = Text {
     privacy: [
         (
             "Lokale Transkription",
-            "Ihre Aufnahmen verlassen diesen Mac nie. Das Modell läuft direkt in der App.",
+            "Ihre Aufnahmen verlassen diesen Mac nie. Das Modell läuft in der App.",
         ),
         (
             "Aufnahmen bleiben im Arbeitsspeicher",

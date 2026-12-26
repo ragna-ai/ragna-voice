@@ -136,7 +136,7 @@ pub fn show(ui: &mut egui::Ui, view: &mut View<'_>) -> Option<Action> {
                             &mut action,
                         );
                     }),
-                    Tab::Privacy => card(ui, |ui| statements(ui, &t.privacy)),
+                    Tab::Privacy => card(ui, |ui| privacy(ui, t)),
                     Tab::About => {
                         header(ui);
                         ui.add_space(16.0);
@@ -213,12 +213,41 @@ fn statements(ui: &mut egui::Ui, items: &[(&str, &str)]) {
         if i > 0 {
             divider(ui);
         }
-        ui.label(RichText::new(*title).font(theme::medium(13.0)).color(FG));
-        ui.label(
-            RichText::new(*body)
-                .font(theme::regular(11.0))
-                .color(FG_MUTED),
-        );
+        statement(ui, title, body);
+    }
+}
+
+fn statement(ui: &mut egui::Ui, title: &str, body: &str) {
+    ui.label(RichText::new(title).font(theme::medium(13.0)).color(FG));
+    ui.label(
+        RichText::new(body)
+            .font(theme::regular(11.0))
+            .color(FG_MUTED),
+    );
+}
+
+/// The privacy statement, with an icon per commitment (in the order of [`Text::privacy`]).
+fn privacy(ui: &mut egui::Ui, t: &Text) {
+    let icons = [
+        egui::include_image!("../assets/icons/laptop.svg"),
+        egui::include_image!("../assets/icons/memory-stick.svg"),
+        egui::include_image!("../assets/icons/eraser.svg"),
+        egui::include_image!("../assets/icons/download.svg"),
+        egui::include_image!("../assets/icons/eye-off.svg"),
+    ];
+    for (i, (icon, (title, body))) in icons.into_iter().zip(t.privacy).enumerate() {
+        if i > 0 {
+            divider(ui);
+        }
+        ui.horizontal_top(|ui| {
+            ui.add(
+                egui::Image::new(icon)
+                    .tint(FG_MUTED)
+                    .fit_to_exact_size(Vec2::splat(18.0)),
+            );
+            ui.add_space(4.0);
+            ui.vertical(|ui| statement(ui, title, body));
+        });
     }
 }
 
